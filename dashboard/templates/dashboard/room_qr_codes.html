@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Room QR Codes - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="font-editorial mb-1">Campus Room &amp; Lab QR Codes</h2>
+        <p class="small text-slatewarm mb-0">Print and post these QR codes in labs and classrooms for instant incident &amp; emergency reporting.</p>
+    </div>
+    <button type="button" onclick="window.print()" class="btn-cc-primary btn-cc-sm">
+        Print QR Posters <span class="btn-arrow">&rarr;</span>
+    </button>
+</div>
+
+<div class="row g-4">
+    {% for loc in locations %}
+    <div class="col-sm-6 col-lg-4">
+        <div class="cc-card text-center h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="small text-uppercase fw-bold" style="color: var(--cc-periwinkle);">{{ loc.building }}</div>
+                <h5 class="mt-1 mb-3">{{ loc.floor|default:"Campus" }} {% if loc.room %}&middot; {{ loc.room }}{% endif %}</h5>
+                <div class="d-inline-block p-3 bg-white rounded-4 border mb-3" style="border-color: var(--cc-line) !important;">
+                    <div class="qr-box" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'incidents:report' %}?location={{ loc.pk }}"></div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-center gap-2">
+                <a href="{% url 'incidents:report' %}?location={{ loc.pk }}" class="btn-cc-secondary btn-cc-sm">Report</a>
+                <a href="{% url 'incidents:emergency_report' %}?location={{ loc.pk }}" class="btn-cc-emergency btn-cc-sm">Emergency</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="cc-card text-center py-4">No campus locations found.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.querySelectorAll('.qr-box').forEach(function (el) {
+    new QRCode(el, {
+        text: el.dataset.url,
+        width: 140,
+        height: 140,
+        colorDark: '#121212',
+        colorLight: '#FFFFFF'
+    });
+});
+</script>
+{% endblock %}

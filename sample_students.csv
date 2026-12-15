@@ -1,0 +1,6 @@
+enrollment_no,name,college_email,mobile,role,department
+2023CSE001,Aarav Sharma,aarav.sharma@college.edu,9876543201,student,CSE
+2023CSE002,Priya Verma,priya.verma@college.edu,9876543202,student,CSE
+2023ECE003,Rohan Mehta,rohan.mehta@college.edu,9876543203,student,ECE
+FAC001,Dr. Neha Gupta,neha.gupta@college.edu,9876543204,faculty,CSE
+SEC001,Vikram Singh,vikram.singh@college.edu,9876543205,security,Security

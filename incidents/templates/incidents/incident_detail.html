@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ incident.ticket_id }} - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'incidents:my_complaints' %}" class="btn-cc-secondary btn-cc-sm">
+        &larr; Back to My Reports
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="mb-0">{{ incident.ticket_id }}</h3>
+                <span class="status-pill status-{{ incident.status }}">{{ incident.get_status_display }}</span>
+            </div>
+
+            <p class="mb-2"><strong>Category:</strong> {{ incident.category.name }}</p>
+            <p class="mb-2"><strong>Location:</strong> {{ incident.location }}</p>
+            <p class="mb-2"><strong>Priority:</strong> {{ incident.get_priority_display }}</p>
+            <p class="mb-2"><strong>Emergency:</strong> {% if incident.is_emergency %}<span class="status-pill status-emergency">Yes</span>{% else %}No{% endif %}</p>
+            <p class="mb-3"><strong>Submitted On:</strong> {{ incident.created_at|date:"d M Y, H:i" }}</p>
+
+            {% if incident.expected_resolution_date or incident.reassurance_note %}
+            <div class="p-3 rounded-4 mb-3" style="background-color: var(--cc-wash-mint); border: 1px solid rgba(31, 122, 84, 0.35);">
+                <div class="small text-uppercase fw-bold" style="color: var(--cc-emerald);">Report Accepted &middot; Resolution Update</div>
+                {% if incident.expected_resolution_date %}
+                    <div class="fw-bold mt-1">Expected Resolution: {{ incident.expected_resolution_date|date:"l, d M Y" }}</div>
+                {% endif %}
+                {% if incident.reassurance_note %}
+                    <div class="small mt-1">{{ incident.reassurance_note }}</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <hr style="border-color: var(--line);">
+            <h6>Description</h6>
+            <p class="mb-0">{{ incident.description }}</p>
+
+            {% if attachments %}
+            <hr style="border-color: var(--line);">
+            <h6>Attachments</h6>
+            <ul class="list-unstyled mb-0">
+                {% for att in attachments %}
+                <li><a href="{{ att.file.url }}" target="_blank" class="text-dark fw-semibold">{{ att.file.name }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        {% if incident.status == 'resolved' %}
+        <div class="cc-card cc-form mb-4">
+            <h5 class="mb-3">Resolution Feedback</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Rating (1-5)</label>
+                    {{ feedback_form.rating }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Comment</label>
+                    {{ feedback_form.comment }}
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" name="action" value="submit" class="btn-cc-primary btn-cc-sm">
+                        Submit Feedback <span class="btn-arrow">&rarr;</span>
+                    </button>
+                    <button type="submit" name="action" value="reopen" class="btn-cc-secondary btn-cc-sm">
+                        Reopen Incident
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if feedbacks %}
+        <div class="cc-card">
+            <h5 class="mb-3">Submitted Feedback</h5>
+            <ul class="list-unstyled mb-0">
+                {% for fb in feedbacks %}
+                <li class="py-2 border-bottom" style="border-color: var(--line) !important;">
+                    <strong>Rating: {{ fb.rating }}/5</strong>
+                    {% if fb.reopened %}<span class="status-pill status-in_progress ms-1">Reopened</span>{% endif %}
+                    {% if fb.comment %}<div class="small mt-1">{{ fb.comment }}</div>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+        <div class="cc-card">
+            <h5 class="mb-4">Status Timeline</h5>
+            <ul class="cc-timeline">
+                {% for log in status_logs %}
+                <li class="cc-timeline-item">
+                    <span class="cc-timeline-dot dot-{{ log.new_status }}" aria-hidden="true"></span>
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                        <strong class="text-capitalize">{{ log.new_status|cut:"_" }}</strong>
+                        <small style="opacity: 0.72;">{{ log.timestamp|date:"d M Y, H:i" }}</small>
+                    </div>
+                    {% if log.remark %}
+                        <div class="small mt-1" style="opacity: 0.85;">{{ log.remark }}</div>
+                    {% endif %}
+                </li>
+                {% empty %}
+                <li class="cc-timeline-item">
+                    <span class="cc-timeline-dot" aria-hidden="true"></span>
+                    <div>No status updates yet.</div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Campus Connect — Smart Campus Portal{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top cc-navbar">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'accounts:home' %}">
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <line x1="18" y1="3" x2="18" y2="33" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="3" y1="18" x2="33" y2="18" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="7.4" y1="7.4" x2="28.6" y2="28.6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+                <line x1="28.6" y1="7.4" x2="7.4" y2="28.6" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" />
+            </svg>
+            <div style="font-size: 0.98rem;">
+                <div>Campus</div>
+                <div>Connect</div>
+            </div>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ccNavbar" aria-controls="ccNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="ccNavbar">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'accounts:home' %}">Home</a>
+                </li>
+                {% if not user.is_authenticated or not user.is_superuser and user.role != 'admin' %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'incidents:report' %}">Report</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'incidents:feedback' %}">Feedback</a>
+                </li>
+                {% endif %}
+                <li class="nav-item">
+                    {% if user.is_authenticated and user.is_superuser or user.is_authenticated and user.role == 'admin' %}
+                        <a class="nav-link" href="{% url 'dashboard:campus_map' %}">Map</a>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'incidents:emergency_report' %}">Emergency</a>
+                    {% endif %}
+                </li>
+                <li class="nav-item">
+                    {% if user.is_authenticated and user.is_superuser or user.is_authenticated and user.role == 'admin' or user.is_authenticated and user.role == 'faculty' or user.is_authenticated and user.role == 'electrician' or user.is_authenticated and user.role == 'plumber' or user.is_authenticated and user.role == 'cleaner' or user.is_authenticated and user.role == 'maintenance' or user.is_authenticated and user.role == 'security' or user.is_authenticated and user.role == 'committee' %}
+                        <a class="nav-link" href="{% url 'dashboard:staff_dashboard' %}">Dashboard</a>
+                    {% else %}
+                        <a class="nav-link" href="#resources">Resources</a>
+                    {% endif %}
+                </li>
+                {% if user.is_authenticated and user.is_superuser or user.is_authenticated and user.role == 'admin' %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'dashboard:analytics' %}">Analytics</a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    {% if not user.is_superuser and user.role != 'admin' %}
+                    <a href="{% url 'incidents:my_complaints' %}" class="btn-cc-primary btn-cc-sm">
+                        My Reports <span class="btn-arrow">&rarr;</span>
+                    </a>
+                    {% else %}
+                    <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-primary btn-cc-sm">
+                        Dashboard <span class="btn-arrow">&rarr;</span>
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:logout' %}" class="btn-cc-secondary btn-cc-sm">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn-cc-primary btn-cc-sm">
+                        Sign In <span class="btn-arrow">&rarr;</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="fade-up">
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block hero %}{% endblock %}
+
+    <div class="container py-4">
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<div class="mt-5">
+    <div class="cc-footer-bar">
+        <div style="background: var(--cc-marigold);"></div>
+        <div style="background: var(--cc-periwinkle);"></div>
+        <div style="background: var(--cc-sage);"></div>
+        <div style="background: var(--cc-coral);"></div>
+    </div>
+    <footer class="cc-footer" id="resources">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h6>About Campus Connect</h6>
+                    <p class="small mb-0" style="opacity: 0.85;">
+                        A Smart Campus Initiative for Student Safety and Well-being. Report issues transparently and track every step to resolution.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Campus Helplines</h6>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="mb-1">Campus Security Desk: Ext. 100</li>
+                        <li class="mb-1">Medical Emergency: Ext. 108</li>
+                        <li>Internal Committee: Ext. 204</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6>Quick Links</h6>
+                    <ul class="list-unstyled small mb-0">
+                        {% if user.is_authenticated and user.is_superuser or user.is_authenticated and user.role == 'admin' %}
+                        <li class="mb-1"><a href="{% url 'dashboard:staff_dashboard' %}">Admin Dashboard</a></li>
+                        <li><a href="{% url 'accounts:home' %}">Home</a></li>
+                        {% else %}
+                        <li class="mb-1"><a href="{% url 'incidents:report' %}">Report an Incident</a></li>
+                        <li class="mb-1"><a href="{% url 'incidents:emergency_report' %}">Emergency Fast-Lane</a></li>
+                        <li><a href="{% url 'incidents:my_complaints' %}">My Reports</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

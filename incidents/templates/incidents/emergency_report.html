@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Emergency Fast-Lane - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-md-8 col-lg-6">
+        <div class="alert alert-danger fw-bold mb-4" role="alert">
+            WARNING: Emergency reports are NOT anonymous. Misuse of the Emergency Lane is a serious disciplinary matter.
+        </div>
+
+        {% include 'incidents/_qr_scanner.html' %}
+
+        <div class="cc-card cc-form" style="border-color: var(--status-escalated);">
+            <h2 class="mb-1" style="color: #B42318;">Emergency Fast-Lane</h2>
+            <p class="small mb-4" style="opacity: 0.8;">Immediately alerts Campus Security and Administration.</p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+                    {{ form.location }}
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.note.id_for_label }}" class="form-label">Short Note</label>
+                    {{ form.note }}
+                </div>
+                <button type="submit" class="btn-cc-emergency w-100">
+                    Send Emergency Alert Now <span class="btn-arrow">&rarr;</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

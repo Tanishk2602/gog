@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-7 col-lg-5">
+        <div class="cc-card cc-form">
+            <h2 class="mb-1">Sign In</h2>
+            <p class="small mb-4" style="opacity: 0.78;">
+                Sign in with your enrollment number and password (Student, Faculty, or Admin). A 6-digit OTP will be sent to your email for verification.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.enrollment_no.id_for_label }}" class="form-label">Enrollment Number</label>
+                    {{ form.enrollment_no }}
+                    <div class="form-text">Example: DEMO_STU1, DEMO_FAC1, or DEMO_ADM1</div>
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                    {{ form.password }}
+                    <div class="form-text">First-time demo users: enter any password to set it after OTP verification.</div>
+                </div>
+                <button type="submit" class="btn-cc-primary w-100">
+                    Verify &amp; Send OTP <span class="btn-arrow">&rarr;</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

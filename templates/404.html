@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-7 text-center">
+        <div class="cc-card p-5">
+            <div class="hero-heading mb-3" style="font-size: clamp(3rem, 7vw, 4.5rem);">404</div>
+            <h4 class="mb-2">Page not found</h4>
+            <p class="mb-4">The page or incident report you are looking for does not exist or is restricted.</p>
+            <a href="{% url 'accounts:home' %}" class="btn-cc-primary">
+                Return Home <span class="btn-arrow">&rarr;</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

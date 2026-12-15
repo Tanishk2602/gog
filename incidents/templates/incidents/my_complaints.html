@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reports - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">My Reports</h2>
+        <p class="small mb-0" style="opacity: 0.78;">All incidents you have reported, newest first.</p>
+    </div>
+    <a href="{% url 'incidents:report' %}" class="btn-cc-primary btn-cc-sm">
+        New Report <span class="btn-arrow">&rarr;</span>
+    </a>
+</div>
+
+<div class="cc-card">
+    <div class="table-responsive">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Submitted On</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for incident in incidents %}
+                <tr>
+                    <td class="fw-bold">
+                        {{ incident.ticket_id }}
+                        {% if incident.reassurance_note or incident.expected_resolution_date %}
+                        <div class="small fw-normal text-slatewarm mt-1">
+                            {% if incident.expected_resolution_date %}Est. {{ incident.expected_resolution_date|date:"d M" }}{% endif %}
+                            {% if incident.reassurance_note %}&middot; {{ incident.reassurance_note }}{% endif %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ incident.category.name }}</td>
+                    <td>{{ incident.location }}</td>
+                    <td class="text-uppercase small fw-bold">{{ incident.get_priority_display }}</td>
+                    <td><span class="status-pill status-{{ incident.status }}">{{ incident.get_status_display }}</span></td>
+                    <td>{{ incident.created_at|date:"d M Y, H:i" }}</td>
+                    <td class="text-end">
+                        {% if incident.status == 'resolved' %}
+                        <a href="{% url 'incidents:incident_detail' incident.pk %}" class="btn-cc-periwinkle btn-cc-sm">
+                            Give Feedback <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'incidents:incident_detail' incident.pk %}" class="btn-cc-secondary btn-cc-sm">
+                            View <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4">
+                        You have not reported any incidents yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

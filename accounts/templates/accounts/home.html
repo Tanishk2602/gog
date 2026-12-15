@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Campus Connect{% endblock %}
+
+{% block hero %}
+<section class="cc-hero py-4 py-lg-5">
+    <div class="container">
+        <div class="d-flex justify-content-end mb-3">
+            <span class="small text-slatewarm fw-semibold">
+                Signed in as <strong>{{ user.first_name|default:user.enrollment_no }}</strong> ({{ user.get_role_display }})
+            </span>
+        </div>
+
+        <!-- EDITORIAL ORGANIC ARCH HERO -->
+        <div id="hero-editorial">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6">
+                    <h1 class="hero-heading mb-3">
+                        <span class="d-block">Smart</span>
+                        <span class="d-block">Campus.</span>
+                        <span class="d-block mt-1">
+                            Safer
+                            <span class="position-relative d-inline-block fst-italic pe-2">
+                                You.
+                                <svg class="position-absolute top-0 start-0 w-100 h-100 pointer-events-none" style="transform: scale(1.22, 1.18); pointer-events:none;" viewBox="0 0 210 110" fill="none" aria-hidden="true">
+                                    <path class="ink-oval-path" d="M 38 22 C 92 4, 188 12, 198 52 C 206 84, 146 102, 76 98 C 22 95, 4 74, 12 46 C 18 25, 62 12, 126 16" stroke="#121212" stroke-width="2.4" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                        </span>
+                    </h1>
+                    <p class="mt-4 mb-4 text-slatewarm" style="max-width: 440px; font-size: 1.05rem;">
+                        Report incidents, track progress, and help build a safer campus community.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% if user.is_superuser or user.role == 'admin' %}
+                        <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-primary">
+                            Open Dashboard <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'incidents:report' %}" class="btn-cc-primary">
+                            Report an Incident <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        <a href="{% url 'incidents:emergency_report' %}" class="btn-cc-emergency">
+                            Emergency
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mt-4 pt-2" style="max-width: 430px;">
+                        <div class="col-4 border-end" style="border-color: var(--cc-line) !important;">
+                            <div class="fs-4 fw-bold">{{ kpi.total }}</div>
+                            <div class="small text-slatewarm">Your Reports</div>
+                        </div>
+                        <div class="col-4 border-end" style="border-color: var(--cc-line) !important;">
+                            <div class="fs-4 fw-bold">{{ resolution_rate }}%</div>
+                            <div class="small text-slatewarm">Resolved</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fs-4 fw-bold">24&times;7</div>
+                            <div class="small text-slatewarm">Safety Desk</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="editorial-arch-wrap">
+                        <div class="editorial-lavender-backdrop" aria-hidden="true"></div>
+                        <svg class="editorial-ticks" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                            <line x1="12" y1="34" x2="26" y2="41" stroke="#121212" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="22" y1="18" x2="33" y2="30" stroke="#121212" stroke-width="3.2" stroke-linecap="round"/>
+                            <line x1="39" y1="9" x2="43" y2="23" stroke="#121212" stroke-width="3.2" stroke-linecap="round"/>
+                        </svg>
+                        <div class="editorial-note font-handwritten fs-4 fw-bold lh-1">
+                            Together<br>for a safer<br>campus &hearts;
+                            <svg class="d-block mx-auto mt-1" width="84" height="10" viewBox="0 0 90 12" fill="none">
+                                <path d="M 4 7 Q 45 2 86 6" stroke="#121212" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="campus-arch-frame">
+                            <img src="{% static 'img/campus.jpg' %}" alt="Sunlit college building surrounded by trees" onerror="this.src='https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=85'">
+                        </div>
+                        <svg class="editorial-waves" viewBox="0 0 560 130" fill="none" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M 0 130 Q 115 48 265 82 L 265 130 Z" fill="#DCD4FA"/>
+                            <path d="M 195 130 Q 345 44 560 16 L 560 36 Q 355 62 215 130 Z" fill="#F6F0E6"/>
+                            <path d="M 212 130 Q 355 58 560 32 L 560 130 Z" fill="#7E6BF1"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- Colorful 4-Tile Campus Pulse Strip -->
+<div class="row g-3 mb-4 mt-1">
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-buttercream h-100">
+            <div class="small text-uppercase fw-bold text-slatewarm">Total Reports</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.total }}</div>
+            <div class="small text-slatewarm">Submitted by you</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-lavender h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-periwinkle);">Active</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.in_progress }}</div>
+            <div class="small text-slatewarm">Currently in progress</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-mint h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-emerald);">Resolved</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.resolved }}</div>
+            <div class="small text-slatewarm">{{ resolution_rate }}% resolution rate</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-sky h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-cobalt);">Pending</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.pending }}</div>
+            <div class="small text-slatewarm">Awaiting assignment</div>
+        </div>
+    </div>
+</div>
+
+{% if resolved_unrated %}
+<div class="cc-card mb-4" style="background-color: var(--cc-wash-buttercream); border-color: rgba(244, 180, 39, 0.5);">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h5 class="mb-0">Resolved Queries Awaiting Your Feedback</h5>
+        <span class="status-pill status-resolved">{{ resolved_unrated|length }} Resolved</span>
+    </div>
+    {% for r_inc in resolved_unrated %}
+    <div class="py-2 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--cc-line) !important;">
+        <div>
+            <strong>{{ r_inc.ticket_id }}</strong> &mdash; {{ r_inc.category.name }} ({{ r_inc.location }})
+        </div>
+        <a href="{% url 'incidents:incident_detail' r_inc.pk %}" class="btn-cc-periwinkle btn-cc-sm">
+            Give Feedback <span class="btn-arrow">&rarr;</span>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Recent Reports Table Card -->
+<div class="cc-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="font-editorial mb-0">Recent Campus Reports</h4>
+            <p class="small text-slatewarm mb-0">Your latest 5 submitted incident tickets</p>
+        </div>
+        <a href="{% url 'incidents:my_complaints' %}" class="btn-cc-secondary btn-cc-sm">
+            View All <span class="btn-arrow">&rarr;</span>
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in recent_incidents %}
+                <tr>
+                    <td class="fw-bold">
+                        {{ inc.ticket_id }}
+                        {% if inc.reassurance_note or inc.expected_resolution_date %}
+                        <div class="small fw-normal text-slatewarm mt-1">
+                            {% if inc.expected_resolution_date %}Est. {{ inc.expected_resolution_date|date:"d M" }}{% endif %}
+                            {% if inc.reassurance_note %}&middot; {{ inc.reassurance_note }}{% endif %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td>{{ inc.category.name }}</td>
+                    <td class="text-slatewarm small">{{ inc.location }}</td>
+                    <td><span class="status-pill status-{{ inc.status }}">{{ inc.get_status_display }}</span></td>
+                    <td class="small text-slatewarm">{{ inc.due_at|date:"d M Y"|default:"-" }}</td>
+                    <td class="text-end">
+                        {% if inc.status == 'resolved' %}
+                        <a href="{% url 'incidents:incident_detail' inc.pk %}" class="btn-cc-periwinkle btn-cc-sm">
+                            Give Feedback <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        {% else %}
+                        <a href="{% url 'incidents:incident_detail' inc.pk %}" class="btn-cc-secondary btn-cc-sm">
+                            Track <span class="btn-arrow">&rarr;</span>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-slatewarm">
+                        No reports yet. Click <strong>Report an Incident</strong> above to submit one.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

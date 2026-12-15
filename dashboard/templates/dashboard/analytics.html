@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="font-editorial mb-1">Admin Campus Analytics</h2>
+        <p class="small text-slatewarm mb-0">Detailed breakdown of SLA health, department workload, incident trends, and student ratings.</p>
+    </div>
+    <a href="{% url 'dashboard:export_analytics_csv' %}" class="btn-cc-primary btn-cc-sm">
+        Export Anonymized CSV <span class="btn-arrow">&rarr;</span>
+    </a>
+</div>
+
+<!-- 4 Colorful Executive Pulse Tiles -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-buttercream h-100">
+            <div class="small text-uppercase fw-bold text-slatewarm">Total Incidents</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ total_incidents }}</div>
+            <div class="small text-slatewarm">{{ open_count }} open &middot; {{ emergency_count }} emergencies</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-mint h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-emerald);">Resolution &amp; Speed</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ resolution_rate }}%</div>
+            <div class="small text-slatewarm">Avg resolve: <strong>{{ avg_resolve_hours }} hrs</strong></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile h-100" style="background-color: var(--cc-wash-blush); border: 1px solid rgba(232, 93, 74, 0.35);">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-coral);">SLA Risk &amp; Escalated</div>
+            <div class="font-editorial fw-bold fs-2 mt-1" style="color: var(--cc-coral);">{{ overdue_count }}</div>
+            <div class="small text-slatewarm">{{ escalated_count }} escalated tickets</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="pulse-tile pulse-lavender h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-periwinkle);">Student Satisfaction</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ avg_ticket_rating }} / 5</div>
+            <div class="small text-slatewarm">Portal rating: {{ avg_platform_rating }} / 5</div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Performance Table + Top 5 Locations -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Department Workload &amp; Resolution Rate</h5>
+            <div class="table-responsive">
+                <table class="cc-table">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Total</th>
+                            <th>Open</th>
+                            <th>Escalated</th>
+                            <th>Resolved</th>
+                            <th>Completion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in departments %}
+                        <tr>
+                            <td class="fw-bold">{{ dept.name }}</td>
+                            <td>{{ dept.total }}</td>
+                            <td>{{ dept.open }}</td>
+                            <td>
+                                {% if dept.escalated > 0 %}
+                                    <span class="status-pill status-escalated">{{ dept.escalated }}</span>
+                                {% else %}
+                                    0
+                                {% endif %}
+                            </td>
+                            <td>{{ dept.resolved }}</td>
+                            <td style="min-width: 120px;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height: 8px; background: rgba(18,18,18,0.08);">
+                                        <div class="progress-bar" style="width: {{ dept.rate }}%; background: var(--cc-emerald);"></div>
+                                    </div>
+                                    <span class="small fw-bold">{{ dept.rate }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center py-3 text-slatewarm">No department data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Top 5 Hotspot Locations</h5>
+            <ul class="list-unstyled small mb-0">
+                {% for loc in top_locations %}
+                <li class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: var(--cc-line) !important;">
+                    <span class="me-2">{{ loc }}</span>
+                    <span class="status-pill status-submitted">{{ loc.count }}</span>
+                </li>
+                {% empty %}
+                <li class="text-slatewarm">No data yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Charts Grid -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Incidents by Category</h5>
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Incidents per Day (Last 30 Days)</h5>
+            <canvas id="dailyChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Status Distribution</h5>
+            <canvas id="statusChart" style="max-height: 260px;"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-card h-100">
+            <h5 class="mb-3">Priority Breakdown</h5>
+            <canvas id="priorityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Student Feedback -->
+<div class="cc-card">
+    <h5 class="mb-3">Recent Student Platform Feedback</h5>
+    <div class="row g-3">
+        {% for fb in recent_platform_feedbacks %}
+        <div class="col-md-6">
+            <div class="p-3 rounded-4 border h-100" style="background: var(--cc-canvas); border-color: var(--cc-line) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <strong class="small">{{ fb.user.enrollment_no }} &middot; {{ fb.get_category_display }}</strong>
+                    <span class="status-pill status-resolved">{{ fb.rating }} / 5</span>
+                </div>
+                <p class="small text-slatewarm mb-0">{{ fb.message }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 small text-slatewarm">No student platform feedback submitted yet.</div>
+        {% endfor %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const catLabels = {{ category_labels_json|safe }};
+const catCounts = {{ category_counts_json|safe }};
+new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+        labels: catLabels,
+        datasets: [{
+            label: 'Incidents',
+            data: catCounts,
+            backgroundColor: ['#B9A6F2', '#F5B82E', '#7BC8A4', '#E5533D', '#111111', '#9A9A9A', '#7E6BF1'],
+            borderRadius: 8
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+const dailyLabels = {{ daily_labels_json|safe }};
+const dailyCounts = {{ daily_counts_json|safe }};
+new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+        labels: dailyLabels,
+        datasets: [{
+            label: 'Daily Reports',
+            data: dailyCounts,
+            borderColor: '#121212',
+            backgroundColor: 'rgba(185, 166, 242, 0.35)',
+            tension: 0.25,
+            fill: true
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ status_labels_json|safe }},
+        datasets: [{
+            data: {{ status_counts_json|safe }},
+            backgroundColor: ['#B9A6F2', '#7E6BF1', '#F5B82E', '#7BC8A4', '#9A9A9A', '#E5533D']
+        }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '58%' }
+});
+
+new Chart(document.getElementById('priorityChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ priority_labels_json|safe }},
+        datasets: [{
+            label: 'Tickets',
+            data: {{ priority_counts_json|safe }},
+            backgroundColor: ['#9A9A9A', '#7E6BF1', '#F5B82E', '#E5533D'],
+            borderRadius: 8
+        }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

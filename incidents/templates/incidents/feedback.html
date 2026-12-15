@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Feedback - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="font-editorial mb-1">Student Feedback</h2>
+    <p class="small text-slatewarm mb-0">Share your suggestions to improve campus safety, response speed, and Campus Connect.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card cc-form">
+            <h5 class="mb-3">Submit General Feedback</h5>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.category.id_for_label }}" class="form-label">Topic</label>
+                    {{ form.category }}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.rating.id_for_label }}" class="form-label">Overall Rating</label>
+                    {{ form.rating }}
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.message.id_for_label }}" class="form-label">Your Feedback</label>
+                    {{ form.message }}
+                </div>
+                <button type="submit" class="btn-cc-primary">
+                    Submit Feedback <span class="btn-arrow">&rarr;</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="cc-card mb-4" style="background-color: var(--cc-wash-buttercream);">
+            <h5 class="mb-2">Resolved Tickets Awaiting Rating</h5>
+            <p class="small text-slatewarm mb-3">Rate how your resolved incident reports were handled (or reopen if needed).</p>
+            {% for inc in resolved_unrated %}
+            <div class="py-2 border-top d-flex justify-content-between align-items-center gap-2" style="border-color: var(--cc-line) !important;">
+                <div>
+                    <strong class="small">{{ inc.ticket_id }}</strong>
+                    <div class="small text-slatewarm">{{ inc.category.name }}</div>
+                </div>
+                <a href="{% url 'incidents:incident_detail' inc.pk %}" class="btn-cc-secondary btn-cc-sm">
+                    Rate <span class="btn-arrow">&rarr;</span>
+                </a>
+            </div>
+            {% empty %}
+            <div class="small text-slatewarm">No resolved tickets awaiting feedback right now.</div>
+            {% endfor %}
+        </div>
+
+        <div class="cc-card">
+            <h5 class="mb-3">Your Past Feedback</h5>
+            {% for fb in my_feedbacks %}
+            <div class="py-2 border-top" style="border-color: var(--cc-line) !important;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="small fw-bold">{{ fb.get_category_display }}</span>
+                    <span class="status-pill status-resolved">{{ fb.rating }} / 5</span>
+                </div>
+                <p class="small text-slatewarm mb-0 mt-1">{{ fb.message }}</p>
+            </div>
+            {% empty %}
+            <div class="small text-slatewarm">You haven't submitted general feedback yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

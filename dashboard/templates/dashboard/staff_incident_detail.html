@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage {{ incident.ticket_id }} - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-secondary btn-cc-sm">
+        &larr; Back to Staff Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cc-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="mb-0">{{ incident.ticket_id }}</h3>
+                <span class="status-pill status-{{ incident.status }}">{{ incident.get_status_display }}</span>
+            </div>
+            <p class="mb-2"><strong>Reporter:</strong> {{ incident.reporter.enrollment_no }} ({{ incident.reporter.first_name|default:"-" }})</p>
+            <p class="mb-2"><strong>Category:</strong> {{ incident.category.name }} ({{ incident.category.department }})</p>
+            <p class="mb-2"><strong>Location:</strong> {{ incident.location }}</p>
+            <p class="mb-2"><strong>Priority:</strong> {{ incident.get_priority_display }}</p>
+            <p class="mb-3"><strong>Assigned To:</strong> {{ incident.assigned_to.enrollment_no|default:"Unassigned" }}</p>
+            <hr style="border-color: var(--line);">
+            <h6>Description</h6>
+            <p class="mb-0">{{ incident.description }}</p>
+
+            {% if attachments %}
+            <hr style="border-color: var(--line);">
+            <h6>Attachments</h6>
+            <ul class="list-unstyled mb-0">
+                {% for att in attachments %}
+                <li><a href="{{ att.file.url }}" target="_blank" class="text-dark fw-semibold">{{ att.file.name }}</a></li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <div class="cc-card">
+            <h5 class="mb-4">Status Timeline</h5>
+            <ul class="cc-timeline">
+                {% for log in status_logs %}
+                <li class="cc-timeline-item">
+                    <span class="cc-timeline-dot dot-{{ log.new_status }}" aria-hidden="true"></span>
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                        <strong class="text-capitalize">{{ log.new_status|cut:"_" }}</strong>
+                        <small style="opacity: 0.72;">{{ log.timestamp|date:"d M Y, H:i" }}</small>
+                    </div>
+                    <div class="small" style="opacity: 0.72;">By: {{ log.changed_by.enrollment_no|default:"System" }}</div>
+                    {% if log.remark %}
+                        <div class="small mt-1">{{ log.remark }}</div>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        {% if not can_edit %}
+            <div class="cc-card">
+                <h5 class="mb-1">Read-Only</h5>
+                <p class="small mb-0">This incident is closed and can no longer be edited.</p>
+            </div>
+        {% else %}
+            <div class="cc-card cc-form mb-4">
+                <h5 class="mb-3">Update Status &amp; Reassure Student</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_status">
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        {{ status_form.status }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Expected Resolution Date</label>
+                        {{ status_form.expected_resolution_date }}
+                        <div class="d-flex flex-wrap gap-1 mt-2">
+                            <button type="button" onclick="setReassurancePreset(0, 'Report accepted — we are resolving this today.')" class="btn-cc-secondary btn-cc-sm">Today</button>
+                            <button type="button" onclick="setReassurancePreset(1, 'Report accepted — this will be resolved tomorrow.')" class="btn-cc-secondary btn-cc-sm">Tomorrow</button>
+                            <button type="button" onclick="setReassurancePreset(3, 'Report accepted — repair requires parts and will take 2-3 days.')" class="btn-cc-secondary btn-cc-sm">Takes 2-3 Days</button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reassurance Message for Student</label>
+                        {{ status_form.reassurance_note }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remark</label>
+                        {{ status_form.remark }}
+                    </div>
+                    <button type="submit" class="btn-cc-primary btn-cc-sm">
+                        Save Update <span class="btn-arrow">&rarr;</span>
+                    </button>
+                </form>
+            </div>
+
+<script>
+function setReassurancePreset(daysAhead, msg) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    const iso = d.toISOString().split('T')[0];
+    const dateInput = document.getElementById('id_expected_resolution_date');
+    const noteInput = document.getElementById('id_reassurance_note');
+    if (dateInput) dateInput.value = iso;
+    if (noteInput) noteInput.value = msg;
+}
+</script>
+
+            {% if is_admin %}
+            <div class="cc-card" style="border-color: var(--status-escalated);">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong style="color: #B42318;">Close Incident</strong>
+                        <div class="small" style="opacity: 0.78;">Closed incidents become read-only.</div>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="close">
+                        <button type="submit" class="btn-cc-emergency btn-cc-sm">Close</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

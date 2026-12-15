@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Logs - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">Sensitive Access Audit Logs</h2>
+        <p class="small mb-0" style="opacity: 0.78;">Read-only record of every sensitive case identity view.</p>
+    </div>
+    <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-secondary btn-cc-sm">
+        &larr; Back to Dashboard
+    </a>
+</div>
+
+<div class="cc-card mb-4">
+    <form method="get" class="cc-form row g-2 align-items-end mb-4">
+        <div class="col-md-5">
+            <label class="form-label">Ticket ID</label>
+            <input type="text" name="ticket_id" value="{{ ticket_filter }}" class="form-control" placeholder="e.g. CMP-20261126">
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">Viewed By (Enrollment No)</label>
+            <input type="text" name="viewed_by" value="{{ viewer_filter }}" class="form-control" placeholder="e.g. COM01">
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-cc-primary btn-cc-sm w-100">Filter</button>
+            <a href="{% url 'dashboard:access_logs' %}" class="btn-cc-secondary btn-cc-sm">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Viewed By</th>
+                    <th>Viewed At</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="fw-bold">{{ log.incident.ticket_id }}</td>
+                    <td>{{ log.viewed_by.enrollment_no|default:"-" }} ({{ log.viewed_by.get_role_display }})</td>
+                    <td>{{ log.viewed_at|date:"d M Y, H:i:s" }}</td>
+                    <td>{{ log.reason }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4">No access log entries found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,182 @@
+[
+  {
+    "model": "incidents.category",
+    "pk": 1,
+    "fields": {
+      "name": "Medical Emergency",
+      "default_priority": "critical",
+      "department": "Security",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 2,
+    "fields": {
+      "name": "Harassment/Safety",
+      "default_priority": "high",
+      "department": "Committee",
+      "is_sensitive": true
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 3,
+    "fields": {
+      "name": "Electrical Fault",
+      "default_priority": "high",
+      "department": "Electrical",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 4,
+    "fields": {
+      "name": "Damaged Infrastructure",
+      "default_priority": "medium",
+      "department": "Maintenance",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 5,
+    "fields": {
+      "name": "Unsafe Area",
+      "default_priority": "high",
+      "department": "Security",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 6,
+    "fields": {
+      "name": "Cleanliness",
+      "default_priority": "low",
+      "department": "Housekeeping",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.category",
+    "pk": 7,
+    "fields": {
+      "name": "Other",
+      "default_priority": "low",
+      "department": "Admin",
+      "is_sensitive": false
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 1,
+    "fields": {
+      "building": "Academic Block A",
+      "floor": "Ground Floor",
+      "room": "Room 101",
+      "latitude": 28.5450,
+      "longitude": 77.1926
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 2,
+    "fields": {
+      "building": "Academic Block A",
+      "floor": "2nd Floor",
+      "room": "CSE Lab 2",
+      "latitude": 28.5453,
+      "longitude": 77.1930
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 3,
+    "fields": {
+      "building": "Academic Block B",
+      "floor": "1st Floor",
+      "room": "Lecture Hall 204",
+      "latitude": 28.5458,
+      "longitude": 77.1922
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 4,
+    "fields": {
+      "building": "Central Library",
+      "floor": "1st Floor",
+      "room": "Reading Hall",
+      "latitude": 28.5446,
+      "longitude": 77.1934
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 5,
+    "fields": {
+      "building": "Boys Hostel 1",
+      "floor": "2nd Floor",
+      "room": "Corridor Wing B",
+      "latitude": 28.5439,
+      "longitude": 77.1918
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 6,
+    "fields": {
+      "building": "Girls Hostel 1",
+      "floor": "Ground Floor",
+      "room": "Lobby",
+      "latitude": 28.5442,
+      "longitude": 77.1942
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 7,
+    "fields": {
+      "building": "Main Cafeteria",
+      "floor": "Ground Floor",
+      "room": "Dining Area",
+      "latitude": 28.5455,
+      "longitude": 77.1940
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 8,
+    "fields": {
+      "building": "Sports Complex",
+      "floor": "Ground Floor",
+      "room": "Basketball Court",
+      "latitude": 28.5435,
+      "longitude": 77.1935
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 9,
+    "fields": {
+      "building": "Admin Block",
+      "floor": "1st Floor",
+      "room": "Accounts Office",
+      "latitude": 28.5461,
+      "longitude": 77.1928
+    }
+  },
+  {
+    "model": "incidents.location",
+    "pk": 10,
+    "fields": {
+      "building": "Main Gate",
+      "floor": "Outdoor",
+      "room": "Security Post 1",
+      "latitude": 28.5466,
+      "longitude": 77.1915
+    }
+  }
+]

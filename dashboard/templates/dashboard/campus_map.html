@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Campus Map - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">Campus Incident Map</h2>
+        <p class="small mb-0" style="opacity: 0.78;">Color-coded markers showing open incidents across campus locations.
+        </p>
+    </div>
+    <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-secondary btn-cc-sm">
+        &larr; Back to Dashboard
+    </a>
+</div>
+<div class="cc-card p-2">
+    <div class="rounded-4 overflow-hidden">
+        {{ map_html|safe }}
+    </div>
+</div>
+{% endblock %}

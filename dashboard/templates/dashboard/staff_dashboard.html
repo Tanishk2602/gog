@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Dashboard - Campus Connect{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="font-editorial mb-1">{% if is_admin %}Admin Dashboard{% else %}Staff &amp; Faculty Dashboard{% endif %}</h2>
+        <p class="small text-slatewarm mb-0">
+            {{ user.get_role_display }}{% if effective_department %} &middot; {{ effective_department }} Domain{% endif %}
+        </p>
+    </div>
+    {% if is_admin %}
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'dashboard:analytics' %}" class="btn-cc-secondary btn-cc-sm">
+            Analytics <span class="btn-arrow">&rarr;</span>
+        </a>
+        <a href="{% url 'dashboard:export_analytics_csv' %}" class="btn-cc-periwinkle btn-cc-sm">
+            Export CSV <span class="btn-arrow">&rarr;</span>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Colorful 4-Tile KPI Pulse Strip -->
+{% if not is_admin %}
+<div class="cc-card mb-4" style="background-color: var(--cc-wash-lavender);">
+    <form method="post" action="{% url 'dashboard:update_staff_domain' %}" class="cc-form row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-4">
+            <label class="form-label">Your Role</label>
+            <select name="role" class="form-select">
+                {% for r_val, r_label in staff_role_choices %}
+                <option value="{{ r_val }}" {% if user.role == r_val %}selected{% endif %}>{{ r_label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">Department / Domain</label>
+            <select name="department" class="form-select">
+                {% for dept in department_choices %}
+                <option value="{{ dept }}" {% if effective_department == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn-cc-primary btn-cc-sm w-100">
+                Apply Domain <span class="btn-arrow">&rarr;</span>
+            </button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'dashboard:staff_dashboard' %}" class="pulse-tile pulse-buttercream d-block text-decoration-none text-dark h-100">
+            <div class="small text-uppercase fw-bold text-slatewarm">Total Visible</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.total }}</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="?status=submitted" class="pulse-tile pulse-lavender d-block text-decoration-none text-dark h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-periwinkle);">Pending</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.pending }}</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="?status=escalated" class="pulse-tile d-block text-decoration-none text-dark h-100" style="background-color: var(--cc-wash-blush); border: 1px solid rgba(232, 93, 74, 0.35);">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-coral);">Escalated</div>
+            <div class="font-editorial fw-bold fs-2 mt-1" style="color: var(--cc-coral);">{{ kpi.escalated }}</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="?status=resolved" class="pulse-tile pulse-mint d-block text-decoration-none text-dark h-100">
+            <div class="small text-uppercase fw-bold" style="color: var(--cc-emerald);">Resolved</div>
+            <div class="font-editorial fw-bold fs-2 mt-1">{{ kpi.resolved }}</div>
+        </a>
+    </div>
+</div>
+
+{% if emergencies %}
+<div class="cc-card mb-4" style="border-color: var(--status-escalated); background-color: #FFF3F1;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0" style="color: #B42318;">Active Emergencies (Newest First)</h5>
+        <span class="status-pill status-emergency">{{ emergencies|length }} Active</span>
+    </div>
+    {% for em in emergencies %}
+    <div class="py-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: var(--line) !important;">
+        <div>
+            <strong style="color: #B42318;">{{ em.ticket_id }}</strong>
+            &mdash; <strong>{{ em.location }}</strong>
+            <div class="small" style="opacity: 0.8;">
+                Reporter: {{ em.reporter.enrollment_no }} | {{ em.created_at|date:"d M Y, H:i" }} | {{ em.description }}
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            {% if em.assigned_to %}
+                <span class="status-pill status-resolved">Claimed by {{ em.assigned_to.enrollment_no }}</span>
+            {% else %}
+                <form method="post" action="{% url 'dashboard:claim_emergency' em.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-cc-emergency btn-cc-sm">Claim</button>
+                </form>
+            {% endif %}
+            <a href="{% url 'dashboard:staff_incident_detail' em.pk %}" class="btn-cc-secondary btn-cc-sm">
+                Open <span class="btn-arrow">&rarr;</span>
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Filter & Incidents Table -->
+<div class="cc-card mb-4">
+    <form method="get" class="cc-form row g-2 align-items-end mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Search</label>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Ticket ID, building...">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Priority</label>
+            <select name="priority" class="form-select" onchange="this.form.submit()">
+                <option value="">All Priorities</option>
+                {% for val, label in priority_choices %}
+                <option value="{{ val }}" {% if priority_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select name="category" class="form-select" onchange="this.form.submit()">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.pk }}" {% if category_filter == cat.pk|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if is_admin %}
+        <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <select name="department" class="form-select" onchange="this.form.submit()">
+                <option value="">All Departments</option>
+                {% for dept in department_choices %}
+                <option value="{{ dept }}" {% if department_filter == dept %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Role</label>
+            <select name="role" class="form-select" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                {% for r_val, r_label in all_role_choices %}
+                <option value="{{ r_val }}" {% if role_filter == r_val %}selected{% endif %}>{{ r_label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-cc-primary btn-cc-sm w-100">Filter</button>
+            <a href="{% url 'dashboard:staff_dashboard' %}" class="btn-cc-secondary btn-cc-sm">Reset</a>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="cc-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Due (SLA)</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incidents %}
+                <tr>
+                    <td class="fw-bold">
+                        {{ inc.ticket_id }}
+                        {% if inc.is_emergency %}<span class="status-pill status-emergency ms-1">SOS</span>{% endif %}
+                    </td>
+                    <td>{{ inc.category.name }}</td>
+                    <td>{{ inc.location }}</td>
+                    <td class="text-uppercase small fw-bold">{{ inc.get_priority_display }}</td>
+                    <td><span class="status-pill status-{{ inc.status }}">{{ inc.get_status_display }}</span></td>
+                    <td>{{ inc.assigned_to.enrollment_no|default:"-" }}</td>
+                    <td class="small">
+                        {% if inc.due_at %}
+                            {{ inc.due_at|date:"d M, H:i" }}
+                            {% if inc.due_at < now and inc.status != 'resolved' and inc.status != 'closed' %}
+                                <span class="status-pill status-emergency ms-1">Overdue</span>
+                            {% endif %}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'dashboard:staff_incident_detail' inc.pk %}" class="btn-cc-secondary btn-cc-sm">
+                            Manage <span class="btn-arrow">&rarr;</span>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-4">No incidents match your role or filters.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_admin and map_html %}
+<div class="cc-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h5 class="mb-0">Campus Incident Map</h5>
+        <a href="{% url 'dashboard:campus_map' %}" class="btn-cc-secondary btn-cc-sm">
+            Full Map <span class="btn-arrow">&rarr;</span>
+        </a>
+    </div>
+    <div class="rounded-4 overflow-hidden border" style="border-color: var(--line) !important;">
+        {{ map_html|safe }}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
